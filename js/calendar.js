@@ -4,12 +4,13 @@ const supabaseCal = window.supabaseClient;
 // Passe cette variable à `null` une fois les tests terminés pour n'utiliser que la règle J-7.
 const PREVIEW_ACTIVE_DAY = null;
 
-const SLOT_ORDER = { matin: 1, midi: 2, aprem: 3, soir: 4 };
+const SLOT_ORDER = { matin: 1, midi: 2, aprem: 3, soir: 4, journee: 5 };
 const SLOT_LABELS = {
     matin: "🌅 Matin (09h45 - 10h15)",
     midi: "☀️ Midi (12h - 14h)",
     aprem: "🌤️ Aprèm (15h45 - 16h15)",
-    soir: "🌙 Soir (18h - 00h)"
+    soir: "🌙 Soir (18h - 00h)",
+    journee: "☀️ Toute la journée"
 };
 
 function getSlotPosterCandidates(dayNumber, slot) {

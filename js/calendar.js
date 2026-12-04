@@ -34,6 +34,25 @@ function getDaySchedule(dayNumber) {
     return { eventDate, unlockDate };
 }
 
+// Fonction à ajouter avant la validation du formulaire (avant "const codeForm = ...")
+
+function startCooldown(buttonEl, seconds = 5) {
+  const originalText = buttonEl.textContent;
+  buttonEl.disabled = true;
+  let remaining = seconds;
+  buttonEl.textContent = `Patiente ${remaining}s...`;
+  const timer = setInterval(() => {
+    remaining -= 1;
+    if (remaining <= 0) {
+      clearInterval(timer);
+      buttonEl.disabled = false;
+      buttonEl.textContent = originalText;
+    } else {
+      buttonEl.textContent = `Patiente ${remaining}s...`;
+    }
+  }, 1000);
+}
+
 function formatFrenchDate(dateObj) {
     return dateObj.toLocaleDateString("fr-FR", {
         weekday: "long",
@@ -262,8 +281,7 @@ if (codeForm) {
             msgBox.textContent = "Erreur lors de la validation du code.";
             msgBox.className = "alert-box error";
         } finally {
-            btn.disabled = false;
-            btn.textContent = "Valider 🧦";
+            startCooldown(btn, 5);
         }
     });
 }

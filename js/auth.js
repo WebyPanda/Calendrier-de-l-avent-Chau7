@@ -266,8 +266,8 @@ if (registerForm) {
             }
 
             if (data.session) {
-                showAuthAlert("auth-message", "Compte créé avec succès ! Redirection vers ton profil...", "success");
-                setTimeout(() => window.location.href = "profile.html", 1000);
+                showAuthAlert("auth-message", "Compte créé avec succès ! Redirection vers l'accueil...", "success");
+                setTimeout(() => window.location.href = "accueil.html", 1000);
             } else {
                 showAuthAlert(
                     "auth-message",
@@ -330,8 +330,8 @@ if (loginForm) {
                 return;
             }
 
-            showAuthAlert("auth-message", "Connexion réussie ! Redirection vers ton profil...", "success");
-            setTimeout(() => window.location.href = "profile.html", 700);
+            showAuthAlert("auth-message", "Connexion réussie ! Redirection vers l'accueil...", "success");
+            setTimeout(() => window.location.href = "accueil.html", 700);
         } catch (err) {
             showAuthAlert("auth-message", "Impossible de joindre le serveur d'authentification.", "error");
         } finally {

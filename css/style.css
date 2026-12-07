@@ -172,13 +172,39 @@ nav {
 }
 
 .user-profile-link {
-    color: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    max-width: 240px;
+    padding: 0.38rem 0.65rem;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    background: var(--pine-dark);
+    color: white;
     text-decoration: none;
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
 }
 
 .user-profile-link:hover {
-    text-decoration: underline;
-    text-underline-offset: 2px;
+    transform: translateY(-1px);
+    background: var(--pine);
+    box-shadow: 0 3px 8px rgba(16, 60, 38, 0.24);
+}
+
+.user-profile-link strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.user-profile-label {
+    color: var(--gold-light);
+    font-size: 0.74rem;
+    font-weight: 800;
+}
+
+.user-filiere-label {
+    white-space: nowrap;
 }
 
 .btn-logout {

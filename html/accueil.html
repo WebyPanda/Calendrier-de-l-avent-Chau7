@@ -35,7 +35,12 @@
                 <a href="register.html" class="btn-register-nav">Inscription</a>
             </div>
             <div id="nav-user" class="user-pill" style="display:none;">
-                <span><a class="user-profile-link" href="profile.html">🎅 <strong id="user-pseudo">Joueur</strong></a> (<span id="user-filiere">-</span>)</span>
+                <a class="user-profile-link" href="profile.html">
+                    <span class="user-profile-icon" aria-hidden="true">👤</span>
+                    <span class="user-profile-label">Mon profil</span>
+                    <strong id="user-pseudo">Joueur</strong>
+                </a>
+                <span class="user-filiere-label">(<span id="user-filiere">-</span>)</span>
                 <span>🏆 <strong id="user-points">0</strong> pts 🧦</span>
                 <button type="button" id="btn-logout" class="btn-logout">Déconnexion</button>
             </div>

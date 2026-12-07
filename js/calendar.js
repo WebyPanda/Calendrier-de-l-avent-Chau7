@@ -166,7 +166,7 @@ async function loadAdventCalendar() {
 
     const { data: eventsData, error } = await supabaseCal
         .from("advent_events")
-        .select("day_number, slot, event_date, title, description, location, points_hint, is_revealed");
+        .select("day_number, slot, event_date, title, description, location, points_hint");
 
     const eventsByDay = {};
     if (!error && eventsData) {
@@ -183,7 +183,7 @@ async function loadAdventCalendar() {
         const { eventDate, unlockDate } = getDaySchedule(day);
         const dayEvents = eventsByDay[day] || [];
 
-        const isUnlocked = dayEvents.some((ev) => ev.is_revealed) || day === PREVIEW_ACTIVE_DAY;
+        const isUnlocked = now >= unlockDate || day === PREVIEW_ACTIVE_DAY;
         const isToday = now.toDateString() === eventDate.toDateString();
 
         const card = document.createElement("article");

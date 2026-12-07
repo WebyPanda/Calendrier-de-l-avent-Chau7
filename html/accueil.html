@@ -231,12 +231,33 @@
         }
         codeInput.addEventListener("input", updateMiniSocks);
 
-        // Pré-remplissage QR Code (?code=XXXX)
-        const qrCode = new URLSearchParams(window.location.search).get("code");
-        if (qrCode) {
-            codeInput.value = qrCode.trim().toUpperCase();
-            updateMiniSocks();
+        // Pré-remplissage + validation auto QR Code (?code=XXXX)
+        const urlCode = new URLSearchParams(window.location.search).get("code");
+        if (urlCode) {
+            sessionStorage.setItem("pending_qr_code", urlCode.trim());
+            window.history.replaceState({}, document.title, window.location.pathname);
         }
+
+        window.addEventListener("load", async () => {
+            const pendingCode = sessionStorage.getItem("pending_qr_code");
+            if (!pendingCode) return;
+
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (!session) {
+                // Pas connecté : redirection vers login.html (le code reste en mémoire)
+                window.location.href = "login.html";
+                return;
+            }
+
+            // Connecté : on consomme le code, on remplit le champ et on soumet le formulaire
+            sessionStorage.removeItem("pending_qr_code");
+            const codeForm = document.getElementById("secret-code-form");
+            codeInput.value = pendingCode;
+            updateMiniSocks();
+            if (codeForm) {
+                codeForm.requestSubmit();
+            }
+        });
 
         // 3. Compte à rebours vers la prochaine révélation (7 jours avant chaque événement)
         function updateCountdown() {

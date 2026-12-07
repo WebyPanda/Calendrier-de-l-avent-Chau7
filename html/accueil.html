@@ -7,6 +7,7 @@
     <link rel="icon" type="image/png" href="../img/site/logo.png">
     <link rel="stylesheet" href="../css/style.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 </head>
 <body>
     <!-- Flocons animés -->
@@ -71,9 +72,17 @@
                     <label for="secret-code-input">🎁 Cadeau : Valider un code secret</label>
                     <div class="code-input-group">
                         <input type="text" id="secret-code-input" name="code" placeholder="EX: CHAU7CREPES" autocomplete="off" required>
+                        <button type="button" id="btn-scan-qr" title="Scanner un QR code" aria-label="Scanner un QR code" style="padding: 0 0.85rem; font-size: 1.15rem;">📷</button>
                         <button type="submit" id="btn-submit-code">Valider 🧦</button>
                     </div>
                 </form>
+
+                <!-- Zone caméra (cachée par défaut) -->
+                <div id="qr-scanner-wrapper" style="display:none; margin-top:0.75rem; border-radius:12px; overflow:hidden; background:#0f291c; padding:0.5rem;">
+                    <div id="qr-reader" style="width:100%;"></div>
+                    <button type="button" id="btn-close-qr" style="width:100%; margin-top:0.45rem; background:#c82323; color:#fff; border:none; border-radius:8px; padding:0.4rem; font-weight:700; cursor:pointer;">Fermer la caméra ✕</button>
+                </div>
+
                 <div class="mini-socks-meter" id="mini-socks-meter" aria-hidden="true"></div>
                 <div id="code-message" class="alert-box" style="margin-top:0.65rem; margin-bottom:0;"></div>
             </div>
@@ -249,12 +258,10 @@
 
             const { data: { session } } = await supabaseClient.auth.getSession();
             if (!session) {
-                // Pas connecté : redirection vers login.html (le code reste en mémoire)
                 window.location.href = "login.html";
                 return;
             }
 
-            // Connecté : on consomme le code, on remplit le champ et on soumet le formulaire
             sessionStorage.removeItem("pending_qr_code");
             const codeForm = document.getElementById("secret-code-form");
             codeInput.value = pendingCode;
@@ -263,6 +270,57 @@
                 codeForm.requestSubmit();
             }
         });
+
+        // Scanner QR Code intégré via la caméra
+        let html5QrCode = null;
+        const btnScanQr = document.getElementById("btn-scan-qr");
+        const btnCloseQr = document.getElementById("btn-close-qr");
+        const scannerWrapper = document.getElementById("qr-scanner-wrapper");
+
+        async function stopQrScanner() {
+            if (html5QrCode && html5QrCode.isScanning) {
+                await html5QrCode.stop();
+            }
+            scannerWrapper.style.display = "none";
+        }
+
+        btnScanQr.addEventListener("click", async () => {
+            if (scannerWrapper.style.display === "block") {
+                await stopQrScanner();
+                return;
+            }
+
+            scannerWrapper.style.display = "block";
+            if (!html5QrCode) {
+                html5QrCode = new Html5Qrcode("qr-reader");
+            }
+
+            try {
+                await html5QrCode.start(
+                    { facingMode: "environment" },
+                    { fps: 10, qrbox: { width: 220, height: 220 } },
+                    async (decodedText) => {
+                        await stopQrScanner();
+
+                        let extractedCode = decodedText.trim();
+                        try {
+                            const parsedUrl = new URL(extractedCode);
+                            const paramCode = parsedUrl.searchParams.get("code");
+                            if (paramCode) extractedCode = paramCode.trim();
+                        } catch (_) {}
+
+                        codeInput.value = extractedCode;
+                        updateMiniSocks();
+                        document.getElementById("secret-code-form").requestSubmit();
+                    }
+                );
+            } catch (err) {
+                scannerWrapper.style.display = "none";
+                alert("Impossible d'accéder à la caméra. Vérifie les autorisations de ton navigateur.");
+            }
+        });
+
+        btnCloseQr.addEventListener("click", stopQrScanner);
 
         // 3. Compte à rebours vers la prochaine révélation (7 jours avant chaque événement)
         function updateCountdown() {
